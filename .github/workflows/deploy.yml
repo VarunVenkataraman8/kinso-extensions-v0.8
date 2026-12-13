@@ -1,3 +1,4 @@
+
 name: Deploy Extensions
 
 on:
@@ -42,19 +43,39 @@ jobs:
           const path = 'bundles/versioning.json';
           const data = JSON.parse(fs.readFileSync(path, 'utf8'));
 
+          const websites = {
+            AsuraScans: 'https://asuracomic.net',
+            BatoTo: 'https://bato.to',
+            ComixGallery: 'https://comix.to',
+            MangaBat: 'https://mangabats.com',
+            MangaDemon: 'https://demonicscans.org',
+            MangaKatana: 'https://mangakatana.com',
+            MangaPark: 'https://mangapark.net',
+            ThunderScans: 'https://en-thunderscans.com',
+            WeebCentral: 'https://weebcentral.com'
+          };
+
           for (const source of data.sources) {
             source.desc = source.description || source.desc || '';
+
+            source.websiteBaseURL =
+              source.websiteBaseURL || websites[source.id];
+
+            if (!source.websiteBaseURL) {
+              throw new Error('Missing website URL for ' + source.id);
+            }
 
             if (Array.isArray(source.capabilities)) {
               source.capabilities = source.capabilities.reduce(
                 (a, b) => a | b, 0
               );
             }
+
+            console.log('Patched:', source.id, source.websiteBaseURL);
           }
 
           fs.writeFileSync(path, JSON.stringify(data, null, 2));
           NODE
-
 
       - name: Verify build output
         run: |
@@ -62,16 +83,15 @@ jobs:
           ls -la bundles/
           if [ ! -f bundles/versioning.json ]; then
             echo "ERROR: versioning.json not found!"
-            echo "Contents of bundles:"
             find bundles -type f
             exit 1
           fi
-          echo "✓ versioning.json found"
+          echo "versioning.json found"
           cat bundles/versioning.json
 
-      - name: Add cache control headers
+      - name: Configure static files
         run: |
-          echo "Cache-Control: no-cache, no-store, must-revalidate" > bundles/.nojekyll
+          touch bundles/.nojekyll
           echo "{}" > bundles/_config.yml
 
       - name: Setup Pages
