@@ -35,3 +35,4 @@ These extensions have been converted from Paperback v0.9 to v0.8 by:
 
 Developed by Kinso - https://github.com/xdKinso
 
+Paperback 0.8 compatibility update.
